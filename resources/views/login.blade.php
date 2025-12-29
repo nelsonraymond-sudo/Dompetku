@@ -5,10 +5,10 @@
     <title>Login</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gradient-to-r from-indigo-500 to-purple-600 min-h-screen flex items-center justify-center">
+<body class="bg-gradient-to-r from-green-500 to-indigo-600 min-h-screen flex items-center justify-center">
 
 <div class="bg-white p-8 rounded-xl shadow-lg w-96">
-    <h2 class="text-2xl font-bold text-center mb-6">Login Admin</h2>
+    <h2 class="text-2xl font-bold text-center mb-6">Login</h2>
 
     @if(session('error'))
         <div class="bg-red-100 text-red-600 p-2 rounded mb-4">
@@ -33,7 +33,7 @@
         </div>
 
         <button type="submit"
-                class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 transition">
+                class="w-full bg-blue-600 text-white py-2 rounded hover:bg-indigo-700 transition">
             Login
         </button>
     </form>

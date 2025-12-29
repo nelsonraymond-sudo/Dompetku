@@ -2,65 +2,84 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Transaksi;
+use Illuminate\Http\Request; 
+use App\Models\Kategori;
 
 class TransaksiController extends Controller
 {
-    // Menampilkan halaman Dashboard
- public function index()
- {
- // Simulasi Data Transaksi (Array Statis)
- // Nantinya ini diambil dari Database
- $transaksi = [
- [
- 'id' => 1,
- 'keterangan' => 'Gaji Bulanan',
- 'nominal' => 5000000,
- 'jenis' => 'pemasukan',
- 'tanggal' => '2023-10-01'
- ],
- [
- 'id' => 2,
- 'keterangan' => 'Bayar Listrik',
- 'nominal' => 350000,
- 'jenis' => 'pengeluaran',
- 'tanggal' => '2023-10-05'
- ],
- [
- 'id' => 3,
- 'keterangan' => 'Beli Kopi',
- 'nominal' => 25000,
- 'jenis' => 'pengeluaran',
- 'tanggal' => '2023-10-06'
- ],
- ];
- $totalPemasukan = 5000000;
- $totalPengeluaran = 375000;
- $saldo = $totalPemasukan - $totalPengeluaran;
- return view('transaksi.index', [
- 'dataTransaksi' => $transaksi,
- 'saldo' => $saldo,
- 'pemasukan' => $totalPemasukan,
- 'pengeluaran' => $totalPengeluaran
- ]);
- }
- // Menampilkan Form Tambah Data
- public function create()
- {
- return view('transaksi.create');
- }
- // Memproses Data Input (Request & Validation)
- public function store(Request $request)
- {
- // 1. Validasi Input
- $validated = $request->validate([
- 'keterangan' => 'required|min:5|max:100',
- 'nominal' => 'required|numeric|min:1000',
- 'jenis' => 'required|in:pemasukan,pengeluaran',
- 'tanggal' => 'required|date'
- ]);
-return redirect('/')->with('success', 'Data transaksi berhasil
-ditambahkan (Simulasi)!');
- }
+    // 1. Method INDEX
+public function index(Request $request)
+{
+    $query = Transaksi::with('kategori')->orderBy('tanggal', 'desc');
 
+    if ($request->has('search') && $request->search != '') {
+        $query->where('keterangan', 'like', '%' . $request->search . '%');
+    }
+
+    $dataTransaksi = $query->paginate(10)->withQueryString();
+
+    $pemasukan = Transaksi::whereHas('kategori', function($q) {
+        $q->where('jenis', 'pemasukan');
+    })->sum('nominal');
+
+    $pengeluaran = Transaksi::whereHas('kategori', function($q) {
+        $q->where('jenis', 'pengeluaran');
+    })->sum('nominal');
+
+    $saldo = $pemasukan - $pengeluaran;
+
+    return view('transaksi.index', compact('dataTransaksi', 'pemasukan', 'pengeluaran', 'saldo'));
+}
+
+// 2. Method CREATE 
+public function create()
+{
+    $kategoris = Kategori::all(); 
+    return view('transaksi.create', compact('kategoris'));
+}
+
+// 3. Method STORE 
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'tanggal'     => 'required|date',
+        'kategori_id' => 'required|exists:kategoris,id',
+        'keterangan'  => 'required|string|max:255',
+        'nominal'     => 'required|numeric|min:1000',
+    ]);
+
+    Transaksi::create($validated);
+    return redirect()->route('transaksi.index')->with('success', 'Transaksi berhasil disimpan!');
+}
+
+// 4. Method EDIT
+public function edit($id)
+{
+    $transaksi = Transaksi::findOrFail($id);
+    $kategoris = Kategori::all();
+    return view('transaksi.edit', compact('transaksi', 'kategoris'));
+}
+
+// 5. Method UPDATE
+public function update(Request $request, $id)
+{
+    $request->validate([
+        'tanggal'     => 'required|date',
+        'kategori_id' => 'required|exists:kategoris,id',
+        'keterangan'  => 'required|string|max:255',
+        'nominal'     => 'required|numeric',
+    ]);
+
+    $transaksi = Transaksi::findOrFail($id);
+    $transaksi->update($request->all()); 
+
+    return redirect()->route('transaksi.index')->with('success', 'Data berhasil diubah!');
+}
+public function destroy($id)
+{
+    $transaksi = Transaksi::findOrFail($id);
+    $transaksi->delete();
+    return redirect()->route('transaksi.index')->with('success', 'Data berhasil dihapus!');
+    }
 }

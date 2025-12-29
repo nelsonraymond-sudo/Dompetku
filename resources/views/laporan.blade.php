@@ -15,6 +15,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
 
+        {{-- Cashflow --}}
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative overflow-hidden">
             <div class="absolute top-0 right-0 p-4 opacity-10">
                 <svg class="w-16 h-16 text-indigo-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path></svg>
@@ -24,10 +25,11 @@
                 <canvas id="cashflowChart"></canvas>
             </div>
             <div class="mt-4 text-center text-sm text-gray-500">
-                *Data berdasarkan transaksi bulan berjalan
+                *Data Real-time dari Database
             </div>
         </div>
 
+        {{-- Weekly --}}
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <h3 class="text-lg font-semibold text-gray-700 mb-6">Tren Pengeluaran Mingguan</h3>
             <div class="relative h-64 w-full">
@@ -44,7 +46,12 @@
             <div>
                 <h3 class="text-xl font-bold mb-2">Insight Finansial AI</h3>
                 <p class="text-indigo-100 leading-relaxed">
-                    Pengeluaran Anda bulan ini terkendali. Porsi terbesar pengeluaran ada pada kategori <span class="font-bold text-white">Makanan & Minuman (45%)</span>. Disarankan untuk mengurangi frekuensi pembelian kopi untuk menghemat hingga Rp 500.000 bulan depan.
+                   Saldo tabungan Anda saat ini adalah: <span class="font-bold text-white">Rp {{ number_format($saldo, 0, ',', '.') }}</span>.
+                   @if($totalPengeluaran > $totalPemasukan)
+                        <span class="text-rose-300 font-bold">Peringatan:</span> Pengeluaran lebih besar dari pemasukan!
+                   @else
+                        Kondisi keuangan aman terkendali.
+                   @endif
                 </p>
             </div>
         </div>
@@ -53,18 +60,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
-        // Konfigurasi Chart 1: Doughnut Chart
         const ctx1 = document.getElementById('cashflowChart').getContext('2d');
         new Chart(ctx1, {
             type: 'doughnut',
             data: {
                 labels: ['Pemasukan', 'Pengeluaran', 'Tabungan'],
                 datasets: [{
-                    data: [5000000, 3500000, 1500000], // Silakan ganti dengan data dinamis dari Controller nanti
+                    data: [
+                        {{ $totalPemasukan }}, 
+                        {{ $totalPengeluaran }}, 
+                        {{ $saldo }}
+                    ], 
                     backgroundColor: [
-                        '#10b981', // Emerald 500 (Pemasukan)
-                        '#f43f5e', // Rose 500 (Pengeluaran)
-                        '#3b82f6'  // Blue 500 (Tabungan)
+                        '#10b981', 
+                        '#f43f5e', 
+                        '#3b82f6'  
                     ],
                     borderWidth: 0,
                     hoverOffset: 4
@@ -85,7 +95,6 @@
             }
         });
 
-        // Konfigurasi Chart 2: Bar Chart
         const ctx2 = document.getElementById('weeklyChart').getContext('2d');
         new Chart(ctx2, {
             type: 'bar',
@@ -94,7 +103,7 @@
                 datasets: [{
                     label: 'Pengeluaran (Rp)',
                     data: [1200000, 900000, 850000, 1500000],
-                    backgroundColor: '#6366f1', // Indigo 500
+                    backgroundColor: '#6366f1',
                     borderRadius: 6,
                 }]
             },
@@ -104,14 +113,10 @@
                 scales: {
                     y: {
                         beginAtZero: true,
-                        grid: {
-                            color: '#f3f4f6' // Garis grid tipis
-                        }
+                        grid: { color: '#f3f4f6' }
                     },
                     x: {
-                        grid: {
-                            display: false
-                        }
+                        grid: { display: false }
                     }
                 }
             }

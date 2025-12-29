@@ -41,24 +41,19 @@ class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500
 focus:ring-indigo-500 p-2.5 border">
  </div>
  </div>
- <div>
- <label class="block text-sm font-medium text-gray-700 mb-2">Jenis
-Transaksi</label>
- <div class="flex space-x-4">
- <label class="flex items-center p-3 border rounded-lg
-cursor-pointer hover:bg-gray-50 w-full">
- <input type="radio" name="jenis" value="pemasukan"
-class="text-indigo-600 focus:ring-indigo-500">
- <span class="ml-2 text-sm text-gray-700">Pemasukan</span>
- </label>
- <label class="flex items-center p-3 border rounded-lg
-cursor-pointer hover:bg-gray-50 w-full">
- <input type="radio" name="jenis" value="pengeluaran"
-class="text-indigo-600 focus:ring-indigo-500">
- <span class="ml-2 text-sm text-gray-700">Pengeluaran</span>
- </label>
- </div>
- </div>
+ <div class="mb-4">
+    <label class="block text-gray-700 text-sm font-bold mb-2">Kategori</label>
+    <select name="kategori_id" class="w-full border rounded px-3 py-2">
+        <option value="">-- Pilih Kategori --</option>
+        @foreach($kategoris as $k)
+            <option value="{{ $k->id }}" 
+                {{-- Logic selected untuk form Edit --}}
+                @if(isset($transaksi) && $transaksi->kategori_id == $k->id) selected @endif>
+                {{ $k->nama_kategori }}
+            </option>
+        @endforeach
+    </select>
+</div>
  <div class="pt-4">
  <button type="submit" class="w-full bg-indigo-600 text-white
 font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition duration-200">
